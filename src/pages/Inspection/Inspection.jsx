@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Table, Button, Space, Spin, message } from "antd";
 import InspectionFilterBar from "../../component/filters/InspectionFilterBar";
-import { inspectionColumns } from "../../data/inspectionData";
+import { inspectionColumns } from "../../component/Table/InspectionTable";
 import { fetchFilteredListings } from "../../features/inspection/inspectionService";
 const Inspection = () => {
   const [filters, setFilters] = useState({
@@ -30,9 +30,9 @@ const Inspection = () => {
           date: item.date,
           time: item.time,
           shop: item.shopName,
-          modelId: item.motorcycleLisitngId,
+          motorcycleListingId: item.motorcycleLisitngId,
         }));
-
+        console.log("Formatted data:", formatted);
         setData(formatted);
         setPagination({
           current: response.data.number + 1,
@@ -86,7 +86,7 @@ const Inspection = () => {
   };
 
   return (
-    <div className="column p-4 pt-[80px] sm:pt-[100px]">
+    <div className="column p-4 pt-[80px]">
       <div className="bg-white p-4 rounded-lg shadow mb-4">
         <InspectionFilterBar
           locations={shops}
@@ -99,9 +99,11 @@ const Inspection = () => {
       </div>
 
       <div className="flex-1 bg-white p-4 rounded-lg shadow">
+      <span className="text-lg font-semibold">Inspection</span>
         <Spin spinning={loading}>
           <Table
-            columns={inspectionColumns}
+            className="mt-4"
+            columns={inspectionColumns(applyFilters)}
             dataSource={data}
             rowKey="id"
             pagination={{

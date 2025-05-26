@@ -15,5 +15,6 @@ export { default as PrivateRoute } from './PrivateRoute';
 export { default as PieChart } from './Charts/PieChart';
 export { default as ChartsHeader } from './ChartsHeader';
 export { default as Header } from './Header';
+export { default as PageHeader } from './PageHeader';
 
 export { default as ListingFilterBar } from './filters/ListingFilterBar';

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import ForumFilterBar from "../../component/filters/ForumFilterBar";
 import { Table, Button, Space, Spin, message } from "antd";
-import { forumTable } from "../../data/forumData";
+import { forumTable } from "../../component/Table/ForumTable";
 import { fetchReviews } from "../../features/forum/forumService";
 
 const Forum = () => {
@@ -53,38 +53,6 @@ const Forum = () => {
     fetchData(pagination.current, pagination.pageSize);
   }, []);
 
-  const handleFilterChange = (newFilters) => {
-    setFilters(newFilters);
-  };
-
-  const applyFilters = async () => {
-    setLoading(true);
-    try {
-      // Client-side filtering
-      const filtered = data.filter((item) => {
-        return (
-          (!filters.brand || item.brand === filters.brand) &&
-          (!filters.model || item.model === filters.model) &&
-          (!filters.status || item.status === filters.status)
-        );
-      });
-      setData(filtered);
-    } catch (error) {
-      message.error("Filter error: " + error.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const resetFilters = () => {
-    setFilters({
-      brand: null,
-      model: null,
-      status: null,
-    });
-    fetchData(pagination.current, pagination.pageSize);
-  };
-
   const handleTableChange = (pagination) => {
     setPagination(pagination);
     fetchData(pagination.current, pagination.pageSize);
@@ -92,23 +60,12 @@ const Forum = () => {
 
   return (
     <div className="column p-4 pt-[80px] sm:pt-[100px]">
-      <div className="bg-white p-4 rounded-lg shadow mb-4">
-        <ForumFilterBar
-          filters={filters}
-          onFilterChange={handleFilterChange}
-        />
-        <Space className="mt-4">
-          <Button type="primary" onClick={applyFilters} loading={loading}>
-            Apply Filters
-          </Button>
-          <Button onClick={resetFilters}>Reset</Button>
-        </Space>
-      </div>
-
       <div className="flex-1 bg-white p-4 rounded-lg shadow">
+      <span className="text-lg font-semibold">Forum</span>
         <Spin spinning={loading}>
           <Table
-            columns={forumTable}
+            className="mt-4"
+            columns={forumTable(fetchData)}
             dataSource={data}
             rowKey="id"
             pagination={{

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { ListingFilterBar } from "../../component";
-import { listingTable } from "../../data/listingData";
+import { listingTable } from "../../component/Table/ListingTable";
 import { Table, Button, Space, Spin, message } from "antd";
 import {
   fetchFilteredListings,
@@ -55,7 +55,9 @@ const Products = () => {
           price: parseFloat(item.price),
           status: item.status,
           mileage: item.mileage,
+          inspectionId: item.inspectionId,
           phoneNumber: item.phoneNumber,
+          createdAt: item.createdAt
         }));
 
         setData(formattedData);
@@ -108,7 +110,7 @@ const Products = () => {
   };
 
   return (
-    <div className="column p-4 pt-[80px] sm:pt-[100px]">
+    <div className="column p-4 pt-[80px]">
       <div className="bg-white p-4 rounded-lg shadow mb-4">
         <ListingFilterBar
           filters={filters}
@@ -127,7 +129,7 @@ const Products = () => {
         <Spin spinning={loading}>
           <Table
             className="mt-4"
-            columns={listingTable}
+            columns={listingTable(applyFilters)}
             dataSource={data}
             rowKey="id"
             pagination={{
