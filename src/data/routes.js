@@ -7,7 +7,9 @@ import {
   ListingDetails,
   SignIn,
   InspectionDetails,
-  ReviewDetails
+  ReviewDetails,
+  Landing,
+  General
 } from "../pages";
 
 export const protectedRoutes = [
@@ -18,9 +20,10 @@ export const protectedRoutes = [
   { path: "/listing/:id", element: <ListingDetails /> },
   { path: "/inspection/:id", element: <InspectionDetails /> },
   { path: "/review/:id", element: <ReviewDetails /> },
+  { path: "/general", element: <General /> },
 ];
 
 export const publicRoutes = [
   { path: "/signin", element: <SignIn /> },
-  { path: "/signout", element: <SignIn /> },
+  { path: "/", element: <Landing /> },
 ];

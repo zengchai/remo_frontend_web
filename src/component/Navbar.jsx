@@ -26,7 +26,7 @@ const Navbar = () => {
             </Link>
           ))}
           <Link
-            to="/signout"
+            to="/"
             onClick={() => {
               signout();
             }}

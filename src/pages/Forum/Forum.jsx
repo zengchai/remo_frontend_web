@@ -1,14 +1,11 @@
-import React, { useState, useEffect } from "react";
-import ForumFilterBar from "../../component/filters/ForumFilterBar";
-import { Table, Button, Space, Spin, message } from "antd";
+import { useState, useEffect } from "react";
+import { Table, Spin, message, Layout } from "antd";
 import { forumTable } from "../../component/Table/ForumTable";
 import { fetchReviews } from "../../features/forum/forumService";
 
+const { Footer } = Layout;
+
 const Forum = () => {
-  const [filters, setFilters] = useState({
-    brand: null,
-    model: null,
-  });
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [pagination, setPagination] = useState({
@@ -21,17 +18,17 @@ const Forum = () => {
   const fetchData = async (page = 1, size = 10) => {
     setLoading(true);
     try {
-        const response = await fetchReviews(page - 1, size);
-      
+      const response = await fetchReviews(page - 1, size);
+
       if (response.success) {
-        const formattedData = response.data.content.map(item => ({
+        const formattedData = response.data.content.map((item) => ({
           key: item.id,
           id: item.id,
           brand: item.brand,
           model: item.model,
           review: item.review,
           date: item.createdAt,
-          author: item.userName || "Anonymous"
+          author: item.userName || "Anonymous",
         }));
         setData(formattedData);
         setPagination({
@@ -43,7 +40,8 @@ const Forum = () => {
         message.error(response.data.error || "Failed to fetch reviews");
       }
     } catch (error) {
-      message.error("Error fetching reviews: " + error.message);
+      message.error(error.response?.data?.error ||
+              error.message);
     } finally {
       setLoading(false);
     }
@@ -59,25 +57,30 @@ const Forum = () => {
   };
 
   return (
-    <div className="column p-4 pt-[80px] sm:pt-[100px]">
-      <div className="flex-1 bg-white p-4 rounded-lg shadow">
-      <span className="text-lg font-semibold">Forum</span>
-        <Spin spinning={loading}>
-          <Table
-            className="mt-4"
-            columns={forumTable(fetchData)}
-            dataSource={data}
-            rowKey="id"
-            pagination={{
-              ...pagination,
-              showSizeChanger: true,
-              pageSizeOptions: ["10", "20", "30", "50"],
-            }}
-            onChange={handleTableChange}
-          />
-        </Spin>
+    <Layout className="min-h-screen bg-gray-50">
+      <div className="column p-4 pt-[80px] flex-1">
+        <div className="flex-1 bg-white p-4 rounded-lg shadow">
+          <span className="text-lg font-semibold">Forum</span>
+          <Spin spinning={loading}>
+            <Table
+              className="mt-4"
+              columns={forumTable(fetchData)}
+              dataSource={data}
+              rowKey="id"
+              pagination={{
+                ...pagination,
+                showSizeChanger: true,
+                pageSizeOptions: ["10", "20", "30", "50"],
+              }}
+              onChange={handleTableChange}
+            />
+          </Spin>
+        </div>
       </div>
-    </div>
+      <Footer className="text-center text-gray-500 text-sm bg-transparent mt-8">
+        &copy; {new Date().getFullYear()} ReMo Admin. All rights reserved.
+      </Footer>
+    </Layout>
   );
 };
 

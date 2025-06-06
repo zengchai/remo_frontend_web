@@ -13,3 +13,13 @@ export const fetchUserImageId = async (id) => {
     return null;
   }
 };
+
+export const fetchNewUsersCountPerMonth = async () => {
+  const response = await api.get("/user/getNewUsersPerMonth");
+  return response.data;
+}
+
+export const fetchActiveUsersCount = async (days) => {
+  const response = await api.get(`/user/getActiveUsers/${days}`);
+  return response.data;
+}

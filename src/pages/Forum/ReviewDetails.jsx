@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { Spin, Card, Image } from "antd";
+import { Spin, Image } from "antd";
 import PageHeader from "../../component/PageHeader";
 import {
   fetchReviewDetailsById,
@@ -30,8 +30,9 @@ const ReviewDetails = () => {
             setUserImage(img);
           }
         }
-      } catch (err) {
-        console.error("Failed to fetch review:", err);
+      } catch (error) {
+        console.error(error.response?.data?.error ||
+                error.message);
       } finally {
         setLoading(false);
       }
@@ -60,9 +61,7 @@ const ReviewDetails = () => {
             <Image
               src={reviewImage}
               alt="Review"
-              width={300}
-              height={300}
-              className="rounded shadow"
+              className="rounded shadow p-5"
             />
           ) : (
             <p className="text-gray-400">No image available</p>

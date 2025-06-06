@@ -2,21 +2,17 @@
 import api from "../../utils/api";
 
 export const fetchFilteredListings = async (page, size, filters = {}) => {
-  try {
-    const params = {
-      ...filters,
-    };
+  const params = {
+    ...filters,
+  };
 
-    // Remove undefined filters
-    Object.keys(params).forEach(
-      (key) => params[key] === undefined && delete params[key]
-    );
+  // Remove undefined filters
+  Object.keys(params).forEach(
+    (key) => params[key] === undefined && delete params[key]
+  );
 
-    const response = await api.post(`/listing/filter/${page}/${size}`, params);
-    return response.data;
-  } catch (error) {
-    throw error;
-  }
+  const response = await api.post(`/listing/filter/${page}/${size}`, params);
+  return response.data;
 };
 
 export const fetchListings = async (page = 0, size = 10) => {
@@ -48,5 +44,36 @@ export const updateListingStatus = async (id, status, remark) => {
 };
 
 export const handleDeleteListing = async (id) => {
-   return await api.delete(`/listing/delete/${id}`);
+  return await api.delete(`/listing/delete/${id}`);
+};
+
+export const fetchAllMotorcycleModels = async () => {
+  const response = await api.get("/listing/motorcyclemodel/getall");
+  return response.data;
+};
+
+export const createMotorcycleModel = async (brand, model, file) => {
+  const formData = new FormData();
+  formData.append("brand", brand);
+  formData.append("model", model);
+  if (file) {
+    formData.append("file", file);
+  }
+
+  const response = await api.post("/listing/createMotorcycleModel", formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
+  return response.data;
+};
+
+export const fetchModelCountAndAvgPrice = async () => {
+  const response = await api.get("/listing/getListingModelCountAndAvgPrice");
+  return response.data;
+};
+
+export const fetchListingStatusCount = async () => {
+  const response = await api.get("/listing/getListingStatusCount");
+  return response.data;
 };

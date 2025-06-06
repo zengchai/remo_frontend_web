@@ -21,5 +21,10 @@ export const navbarElement = [
         icon: <MdOutlineSpaceDashboard />
 
     },
+    {
+        title: 'General',
+        icon: <MdOutlineSpaceDashboard />
+
+    },
 
 ]

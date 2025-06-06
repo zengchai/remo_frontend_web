@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useParams } from "react-router-dom";
 import {
   Card,
@@ -38,16 +38,13 @@ const ListingDetails = () => {
     setUpdating(true);
     try {
       const response = await updateListingStatus(id, newStatus, remark);
-      message.success(
-        response.data.message || "Status updated successfully"
-      );
+      message.success(response.data.message || "Status updated successfully");
       setListing((prev) => ({ ...prev, status: newStatus }));
       setNewStatus("");
       setRemark("");
     } catch (err) {
-      const errorMessage =
-        err?.response?.data?.error || "Failed to update status";
-      message.error(errorMessage);
+      message.error(err.response?.data?.error ||
+              err.message);
     } finally {
       setUpdating(false);
     }
@@ -148,7 +145,7 @@ const ListingDetails = () => {
                   allowClear
                 >
                   <Option value="Active">Active</Option>
-                  <Option value="Non Active">Non Active</Option>
+                  <Option value="Pending">Rejected</Option>
                 </Select>
               </Form.Item>
 

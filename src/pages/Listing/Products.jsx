@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { ListingFilterBar } from "../../component";
 import { listingTable } from "../../component/Table/ListingTable";
-import { Table, Button, Space, Spin, message } from "antd";
-import {
-  fetchFilteredListings,
-} from "../../features/listing/listingService";
+import { Table, Button, Space, Spin, message, Layout } from "antd";
+import { fetchFilteredListings } from "../../features/listing/listingService";
+
+const { Footer } = Layout;
+
 const Products = () => {
   const [filters, setFilters] = useState({
     brand: undefined,
@@ -23,7 +24,10 @@ const Products = () => {
     total: 0,
   });
 
-  const applyFilters = async (page = pagination.current, size = pagination.pageSize) => {
+  const applyFilters = async (
+    page = pagination.current,
+    size = pagination.pageSize
+  ) => {
     setLoading(true);
     try {
       const requestBody = {
@@ -57,7 +61,7 @@ const Products = () => {
           mileage: item.mileage,
           inspectionId: item.inspectionId,
           phoneNumber: item.phoneNumber,
-          createdAt: item.createdAt
+          createdAt: item.createdAt,
         }));
 
         setData(formattedData);
@@ -70,7 +74,8 @@ const Products = () => {
         message.error(response.error || "Failed to fetch listings");
       }
     } catch (error) {
-      message.error("Error fetching data: " + error.message);
+      message.error(error.response?.data?.error ||
+        error.message);
     } finally {
       setLoading(false);
     }
@@ -110,41 +115,49 @@ const Products = () => {
   };
 
   return (
-    <div className="column p-4 pt-[80px]">
-      <div className="bg-white p-4 rounded-lg shadow mb-4">
-        <ListingFilterBar
-          filters={filters}
-          onFilterChange={handleFilterChange}
-        />
-        <Space className="mt-4">
-          <Button type="primary" onClick={handleApplyFilters} loading={loading}>
-            Apply Filters
-          </Button>
-          <Button onClick={resetFilters}>Reset</Button>
-        </Space>
-      </div>
-
-      <div className="flex-1 bg-white p-4 rounded-lg shadow">
-        <span className="text-lg font-semibold">Products Listing</span>
-        <Spin spinning={loading}>
-          <Table
-            className="mt-4"
-            columns={listingTable(applyFilters)}
-            dataSource={data}
-            rowKey="id"
-            pagination={{
-              ...pagination,
-              showSizeChanger: true,
-              pageSizeOptions: ["10", "20", "50", "100"],
-            }}
-            onChange={handleTableChange}
-            loading={loading}
+    <Layout className="min-h-screen bg-gray-50">
+      <div className="column p-4 pt-[80px] flex-1">
+        <div className="bg-white p-4 rounded-lg shadow mb-4">
+          <ListingFilterBar
+            filters={filters}
+            onFilterChange={handleFilterChange}
           />
-        </Spin>
+          <Space className="mt-4">
+            <Button
+              type="primary"
+              onClick={handleApplyFilters}
+              loading={loading}
+            >
+              Apply Filters
+            </Button>
+            <Button onClick={resetFilters}>Reset</Button>
+          </Space>
+        </div>
+
+        <div className="flex-1 bg-white p-4 rounded-lg shadow">
+          <span className="text-lg font-semibold">Products Listing</span>
+          <Spin spinning={loading}>
+            <Table
+              className="mt-4"
+              columns={listingTable(applyFilters)}
+              dataSource={data}
+              rowKey="id"
+              pagination={{
+                ...pagination,
+                showSizeChanger: true,
+                pageSizeOptions: ["10", "20", "50", "100"],
+              }}
+              onChange={handleTableChange}
+              loading={loading}
+            />
+          </Spin>
+        </div>
       </div>
-    </div>
+      <Footer className="text-center text-gray-500 text-sm bg-transparent mt-8">
+        &copy; {new Date().getFullYear()} ReMo Admin. All rights reserved.
+      </Footer>
+    </Layout>
   );
 };
-
 
 export default Products;

@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Input, Button, Card, Select, message } from "antd";
 import { useParams } from "react-router-dom";
 import {
   fetchInspectionsById,
-  updateInspection,
+  updateInspectionReport,
+  updateInspectionStatus,
 } from "../../features/inspection/inspectionService";
 import { PageHeader } from "../../component";
 
@@ -13,12 +14,17 @@ const { Option } = Select;
 const categories = {
   identity: ["VIN Verification", "Registration", "Ownership"],
   electrical: ["Battery", "Lights", "Wiring", "Instruments"],
-  mechanical: ["Brakes", "Suspension", "Transmission"],
-  safety: ["Seat Belts", "Airbags", "Tires"],
+  mechanical: ["Brakes", "Suspension", "Transmission", "Chain/Belt Drive"],
+  safety: ["Tires", "Horn", "Mirrors"],
   engine: ["Oil Level", "Coolant", "Belts", "Noise"],
-  comfort: ["AC/Heating", "Seats", "Windows"],
-  accidentHistory: ["Body Panels", "Frame", "Paint"],
-  appearance: ["Exterior", "Interior", "Upholstery"],
+  comfortControls: [
+    "Seat",
+    "Handlebar/Grips",
+    "Foot Pegs",
+    "Controls (Levers/Pedals)",
+  ],
+  bodyFrame: ["Body Panels", "Frame", "Paint"],
+  appearance: ["Exterior", "Accessories"],
 };
 
 const InspectionDetails = () => {
@@ -27,10 +33,15 @@ const InspectionDetails = () => {
   const [loading, setLoading] = useState(true);
   const [componentScores, setComponentScores] = useState({});
   const [remark, setRemark] = useState("");
-  const [retry, setRetry] = useState(false);
+  const [edit, setEdit] = useState(false);
+
+  // For status confirmation
+  const [statusSelect, setStatusSelect] = useState("");
+  const [remarkInput, setRemarkInput] = useState("");
+  const [confirmLoading, setConfirmLoading] = useState(false);
 
   useEffect(() => {
-    console.log("Fetching inspection data...", id);
+    setLoading(true);
     fetchInspectionsById(id)
       .then((res) => {
         const data = res.data;
@@ -43,13 +54,13 @@ const InspectionDetails = () => {
             });
           });
           setComponentScores(flatScores);
-          if (data.extInfo?.remark) setRemark(data.extInfo.remark);
         }
+        setRemark(data.extInfo?.remark || "");
+        setRemarkInput(data.extInfo?.remark || "");
         setLoading(false);
       })
-      .catch((err) => {
-        console.error(err);
-        message.error("Failed to fetch inspection data");
+      .catch((error) => {
+        message.error(error.response?.data?.error || error.message);
         setLoading(false);
       });
   }, [id]);
@@ -60,20 +71,48 @@ const InspectionDetails = () => {
 
   const handleSubmit = () => {
     const payload = {
-      status: "completed",
+      status: "COMPLETED",
       remark,
       componentScores,
-      retry,
+      edit,
     };
-    updateInspection(id, payload)
+    updateInspectionReport(id, payload)
       .then(() => {
         message.success("Inspection updated successfully");
-        setRetry(false);
+        setEdit(false);
       })
-      .catch((err) => {
-        console.error(err);
-        message.error("Failed to update inspection");
+      .catch((error) => {
+        message.error(error.response?.data?.error || error.message);
       });
+  };
+
+  const handleConfirmStatus = async () => {
+    if (!statusSelect) {
+      message.warning("Please select a status.");
+      return;
+    }
+    if (remarkInput === "") {
+      message.warning("Please write the remark.");
+      return;
+    }
+    setConfirmLoading(true);
+    try {
+      await updateInspectionStatus(id, {
+        status: statusSelect,
+        remark: remarkInput,
+      });
+      message.success("Inspection status updated!");
+      // Refresh inspection details
+      fetchInspectionsById(id).then((res) => {
+        setInspection(res.data);
+        setRemark(res.data.extInfo?.remark || "");
+        setRemarkInput(res.data.extInfo?.remark || "");
+      });
+    } catch (error) {
+      message.error(error.response?.data?.error || error.message);
+    } finally {
+      setConfirmLoading(false);
+    }
   };
 
   if (loading) return <div>Loading...</div>;
@@ -84,15 +123,19 @@ const InspectionDetails = () => {
       <Card
         title="General Info"
         extra={
-          <div className="flex items-center">
-            <label className="mr-2">Retry:</label>
-            <input
-              type="checkbox"
-              checked={retry}
-              onChange={(e) => setRetry(e.target.checked)}
-            />
-          </div>
+          (inspection.status === "APPROVED" ||
+            inspection.status === "COMPLETED") && (
+            <div className="flex items-center">
+              <label className="mr-2">Edit:</label>
+              <input
+                type="checkbox"
+                checked={edit}
+                onChange={(e) => setEdit(e.target.checked)}
+              />
+            </div>
+          )
         }
+        className="mb-4"
       >
         <p>
           <strong>Motorcycle Listing Id:</strong>{" "}
@@ -115,67 +158,111 @@ const InspectionDetails = () => {
             View on Google Maps
           </a>
         </p>
-      </Card>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {Object.entries(categories).map(([category, components]) => (
-          <Card
-            key={category}
-            title={category.charAt(0).toUpperCase() + category.slice(1)}
-          >
-            {components.map((component) => (
-              <div
-                key={component}
-                className="flex items-center justify-between py-2"
+        {/* Show confirm UI if not COMPLETED */}
+        {inspection.status !== "APPROVED" &&
+          inspection.status !== "COMPLETED" && (
+            <div className="mt-4 flex flex-col gap-2">
+              <label>
+                Status:{" "}
+                <Select
+                  value={statusSelect}
+                  onChange={setStatusSelect}
+                  style={{ width: 180 }}
+                  placeholder="Select status"
+                >
+                  <Option value="APPROVED">APPROVED</Option>
+                  <Option value="NOT APPROVED">NOT APPROVED</Option>
+                </Select>
+              </label>
+              <label>
+                Remark:{" "}
+                <Input
+                  value={remarkInput}
+                  onChange={(e) => setRemarkInput(e.target.value)}
+                  placeholder="Enter remark"
+                />
+              </label>
+              <Button
+                type="primary"
+                onClick={handleConfirmStatus}
+                loading={confirmLoading}
               >
-                <label>{component}</label>
-                {inspection.status === "COMPLETED" && !retry ? (
-                  <span>{componentScores[component]}</span>
-                ) : (
-                  <Select
-                    value={componentScores[component] ?? 0}
-                    onChange={(value) => handleScoreChange(component, value)}
-                    style={{ width: 120 }}
-                  >
-                    {[0, 1, 2, 3, 4, 5].map((score) => (
-                      <Option key={score} value={score}>
-                        {score}
-                      </Option>
-                    ))}
-                  </Select>
-                )}
-              </div>
-            ))}
-          </Card>
-        ))}
-      </div>
-
-      <Card title="Additional Info">
-        <p>
-          <strong>Updated By:</strong> {inspection.extInfo?.updatedBy || "-"}
-        </p>
-        <p>
-          <strong>Updated At:</strong> {inspection.extInfo?.updatedAt || "-"}
-        </p>
-        <p>
-          <strong>Remark: </strong>
-          {inspection.status === "COMPLETED" && !retry ? (
-            <>{remark}</>
-          ) : (
-            <TextArea
-              rows={3}
-              value={remark}
-              onChange={(e) => setRemark(e.target.value)}
-            />
+                Confirm
+              </Button>
+            </div>
           )}
-        </p>
       </Card>
+      {/* Only show edit and details if status is APPROVED OR COMPLETED*/}
+      {(inspection.status === "COMPLETED" ||
+        inspection.status === "APPROVED") && (
+        <>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {Object.entries(categories).map(([category, components]) => (
+              <Card
+                key={category}
+                title={category.charAt(0).toUpperCase() + category.slice(1)}
+              >
+                {components.map((component) => (
+                  <div
+                    key={component}
+                    className="flex items-center justify-between py-2"
+                  >
+                    <label>{component}</label>
+                    {inspection.status === "COMPLETED" && !edit ? (
+                      <span>{componentScores[component]}</span>
+                    ) : (
+                      <Select
+                        value={componentScores[component] ?? 0}
+                        onChange={(value) =>
+                          handleScoreChange(component, value)
+                        }
+                        style={{ width: 120 }}
+                      >
+                        {[0, 1, 2, 3, 4, 5].map((score) => (
+                          <Option key={score} value={score}>
+                            {score}
+                          </Option>
+                        ))}
+                      </Select>
+                    )}
+                  </div>
+                ))}
+              </Card>
+            ))}
+          </div>
 
-      {inspection.status !== "COMPLETED" ||
-        (retry && (
-          <Button type="primary" onClick={handleSubmit}>
-            Submit Inspection
-          </Button>
-        ))}
+          <Card title="Additional Info" className="mt-4">
+            <p>
+              <strong>Updated By:</strong>{" "}
+              {inspection.extInfo?.updatedBy || "-"}
+            </p>
+            <p>
+              <strong>Updated At:</strong>{" "}
+              {inspection.extInfo?.updatedAt || "-"}
+            </p>
+            <p>
+              <strong>Remark: </strong>
+              {inspection.status === "COMPLETED" && !edit ? (
+                <>{remark}</>
+              ) : (
+                <TextArea
+                  rows={3}
+                  value={remark}
+                  onChange={(e) => setRemark(e.target.value)}
+                />
+              )}
+            </p>
+          </Card>
+
+          {inspection.status === "COMPLETED" && edit && (
+            <div className="mt-4 ml-2">
+              <Button type="primary" onClick={handleSubmit}>
+                Submit Inspection
+              </Button>
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 };

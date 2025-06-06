@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useAuth } from "../../contexts/AuthProvider";
 import { useNavigate } from "react-router-dom";
 import { MdOutlineSportsMotorsports } from "react-icons/md";
@@ -21,7 +21,8 @@ const SignIn = () => {
         message.error("Unauthorized");
       }
     } catch (error) {
-      message.error("Invalid email or password");
+      message.error(error.response?.data?.error ||
+              error.message);
     }
   };
 

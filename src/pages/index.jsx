@@ -6,3 +6,5 @@ export { default as Forum } from './Forum/Forum';
 export { default as ReviewDetails } from './Forum/ReviewDetails';
 export { default as Dashboard } from './Dashboard';
 export { default as SignIn } from './Auth/SignIn';
+export { default as Landing } from './Landing';
+export { default as General } from './General';

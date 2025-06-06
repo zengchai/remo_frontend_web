@@ -1,35 +1,54 @@
 import { useState, useEffect } from "react";
 import { FilterDropdown, FilterRangeSlider } from "./parts";
-import { brands, models, listingFilters } from "../../data/listingData";
+import { listingFilters } from "../../data/listingData";
+import { fetchAllMotorcycleModels } from "../../features/listing/listingService";
 
 const ListingFilterBar = ({ filters, onFilterChange }) => {
+  const [brands, setBrands] = useState([]);
+  const [models, setModels] = useState({});
   const [availableModels, setAvailableModels] = useState([]);
 
   useEffect(() => {
-    if (filters.brand) {
-      setAvailableModels(models[filters.brand] || []);
+    fetchAllMotorcycleModels().then((res) => {
+      const data = res.data.motorcycleModels;
+      const brandSet = new Set();
+      const brandModels = {};
+      Object.values(data).forEach((obj) => {
+        const [brand, model] = Object.entries(obj)[0];
+        brandSet.add(brand);
+        if (!brandModels[brand]) brandModels[brand] = [];
+        brandModels[brand].push({ text: model, value: model });
+      });
+      setBrands([...brandSet].map((brand) => ({ text: brand, value: brand })));
+      setModels(brandModels);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (filters.brand && models[filters.brand]) {
+      setAvailableModels(models[filters.brand]);
     } else {
       setAvailableModels([]);
     }
-  }, [filters.brand]);
+  }, [filters.brand, models]);
 
   const handleChange = (field) => (value) => {
     onFilterChange({ ...filters, [field]: value });
   };
 
   const handleYearRangeChange = (range) => {
-    onFilterChange({ 
-      ...filters, 
-      minYear: range[0], 
-      maxYear: range[1] 
+    onFilterChange({
+      ...filters,
+      minYear: range[0],
+      maxYear: range[1],
     });
   };
 
   const handlePriceRangeChange = (range) => {
-    onFilterChange({ 
-      ...filters, 
-      minPrice: range[0], 
-      maxPrice: range[1] 
+    onFilterChange({
+      ...filters,
+      minPrice: range[0],
+      maxPrice: range[1],
     });
   };
 
