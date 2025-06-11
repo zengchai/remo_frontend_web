@@ -211,7 +211,7 @@ const InspectionDetails = () => {
                     className="flex items-center justify-between py-2"
                   >
                     <label>{component}</label>
-                    {inspection.status === "COMPLETED" && !edit ? (
+                    {!edit ? (
                       <span>{componentScores[component]}</span>
                     ) : (
                       <Select
@@ -257,7 +257,7 @@ const InspectionDetails = () => {
             </p>
           </Card>
 
-          {inspection.status === "COMPLETED" && edit && (
+          {edit && (
             <div className="mt-4 ml-2">
               <Button type="primary" onClick={handleSubmit}>
                 Submit Inspection

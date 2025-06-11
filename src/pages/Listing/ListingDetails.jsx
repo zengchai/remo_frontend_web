@@ -32,6 +32,7 @@ const ListingDetails = () => {
   const [remark, setRemark] = useState("");
   const [updating, setUpdating] = useState(false);
   const { Option } = Select;
+  const [imagesLoading, setImagesLoading] = useState(true); // Add this
 
   const handleStatusUpdate = async () => {
     if (!newStatus) return message.warning("Please select a status.");
@@ -43,8 +44,7 @@ const ListingDetails = () => {
       setNewStatus("");
       setRemark("");
     } catch (err) {
-      message.error(err.response?.data?.error ||
-              err.message);
+      message.error(err.response?.data?.error || err.message);
     } finally {
       setUpdating(false);
     }
@@ -53,8 +53,11 @@ const ListingDetails = () => {
   useEffect(() => {
     const fetchListing = async () => {
       try {
+        setLoading(true);
+        setImagesLoading(true);
         const response = await fetchListingDetail(id);
         const listingData = response.data;
+        setLoading(false);
         setListing(listingData);
 
         if (listingData.imagesIds?.length > 0) {
@@ -63,6 +66,7 @@ const ListingDetails = () => {
           );
           setImages(imageResponses.filter(Boolean)); // Fix here
         }
+        setImagesLoading(false);
 
         if (listingData.inspectionId) {
           const inspectResponse = await fetchInspectionStatusByIds([
@@ -77,6 +81,7 @@ const ListingDetails = () => {
         message.error(
           error?.response?.data?.message || "Failed to fetch listing."
         );
+        setImagesLoading(false);
       } finally {
         setLoading(false);
       }
@@ -93,9 +98,13 @@ const ListingDetails = () => {
       <PageHeader title="Motorcycle Listing Details" id={listing.id} />
 
       <div className="flex flex-col lg:flex-row gap-8 ">
-        {/* Left: Carousel */}
+                {/* Left: Carousel */}
         <div className="lg:w-1/2 w-full relative">
-          {images.length > 0 ? (
+          {imagesLoading ? (
+            <div className="flex justify-center items-center h-[300px]">
+              <Spin size="large" />
+            </div>
+          ) : images.length > 0 ? (
             <div className="relative w-full max-h-[400px] rounded overflow-hidden">
               <Carousel
                 ref={carouselRef}
