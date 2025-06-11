@@ -83,7 +83,7 @@ export const listingTable = (refetch) => [
         case "PENDING":
           color = "orange";
           break;
-        case "NON ACTIVE":
+        case "NOT ACTIVE":
           color = "red";
           break;
         case "ACTIVE":

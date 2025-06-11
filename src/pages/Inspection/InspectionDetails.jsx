@@ -147,6 +147,9 @@ const InspectionDetails = () => {
           <strong>Date:</strong> {inspection.date}
         </p>
         <p>
+          <strong>Time:</strong> {inspection.time}
+        </p>
+        <p>
           <strong>Shop:</strong> {inspection.shopName}
         </p>
         <p>

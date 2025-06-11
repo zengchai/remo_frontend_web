@@ -146,6 +146,7 @@ const ListingDetails = () => {
                 >
                   <Option value="Active">Active</Option>
                   <Option value="Pending">Rejected</Option>
+                  <Option value="NOT ACTIVE">Not Active</Option>
                 </Select>
               </Form.Item>
 
