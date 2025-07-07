@@ -146,7 +146,7 @@ const ListingDetails = () => {
           )}
           <Card title="Admin Actions" className="mt-6">
             <Form layout="vertical">
-              <Form.Item label="Update Status">
+              <Form.Item label="Status">
                 <Select
                   value={newStatus}
                   onChange={setNewStatus}
@@ -174,7 +174,7 @@ const ListingDetails = () => {
                 onClick={handleStatusUpdate}
                 disabled={!newStatus}
               >
-                Update Status
+                Update
               </Button>
             </Form>
           </Card>

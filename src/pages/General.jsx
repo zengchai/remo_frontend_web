@@ -107,7 +107,7 @@ const General = () => {
       const file = image && image.fileList && image.fileList[0]?.originFileObj;
       const metadata = { name, address, mapUrl };
       await createShop(metadata, file);
-      message.success("Shop added!");
+      message.success("Shop added");
       setShopModalVisible(false);
       shopForm.resetFields();
       loadShops();
@@ -146,7 +146,7 @@ const General = () => {
       const { image, brand, model } = values;
       const file = image && image.fileList && image.fileList[0]?.originFileObj;
       await createMotorcycleModel(brand, model, file);
-      message.success("Model added!");
+      message.success("Model added");
       setModelModalVisible(false);
       modelForm.resetFields();
       // Optionally reload data
@@ -210,7 +210,7 @@ const General = () => {
           okText="Add"
         >
           <Form form={modelForm} layout="vertical" onFinish={handleModelSubmit}>
-            <Form.Item name="image" label="Image">
+            <Form.Item name="image" label="Image"  rules={[{ required: true, message: "Please upload an image" }]}>
               <Upload
                 accept=".jpg,.jpeg,.png"
                 maxCount={1}
@@ -245,7 +245,7 @@ const General = () => {
           okText="Add"
         >
           <Form form={shopForm} layout="vertical" onFinish={handleShopSubmit}>
-            <Form.Item name="image" label="Image">
+            <Form.Item name="image" label="Image" rules={[{ required: true, message: "Please upload an image" }]}>
               <Upload
                 accept=".jpg,.jpeg,.png"
                 maxCount={1}

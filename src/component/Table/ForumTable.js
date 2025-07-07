@@ -39,7 +39,7 @@ export const forumTable = (refetch) => [
           View
         </Button>
         <Popconfirm
-          title="Are you sure to delete this listing?"
+          title="Are you sure to delete this review?"
           onConfirm={async () => {
             try {
               await handleDeleteReview(record.id);

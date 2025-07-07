@@ -1,6 +1,6 @@
 import api from "../../utils/api";
 
-export const fetchFilteredListings = async (page, size, filters = {}) => {
+export const fetchFilteredInspections = async (page, size, filters = {}) => {
   const params = {
     ...filters,
   };

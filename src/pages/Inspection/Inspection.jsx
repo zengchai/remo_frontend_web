@@ -3,7 +3,7 @@ import { Table, Button, Space, Spin, message, Layout } from "antd";
 import InspectionFilterBar from "../../component/filters/InspectionFilterBar";
 import { inspectionColumns } from "../../component/Table/InspectionTable";
 import {
-  fetchFilteredListings,
+  fetchFilteredInspections,
   fetchAllShops,
 } from "../../features/inspection/inspectionService";
 
@@ -48,7 +48,7 @@ const Inspection = () => {
   const fetchData = async (page = 1, size = 10, activeFilters = filters) => {
     setLoading(true);
     try {
-      const response = await fetchFilteredListings(
+      const response = await fetchFilteredInspections(
         page - 1,
         size,
         activeFilters

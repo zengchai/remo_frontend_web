@@ -34,8 +34,17 @@ export const AuthProvider = ({ children }) => {
       try {
         // This will automatically send the httpOnly refresh token cookie
         const response = await api.post("/auth/refresh");
-        setToken(response.data.token);
-        setIsAuthenticated(true);
+        if (response.data.roles && response.data.roles.includes("ROLE_ADMIN")) {
+          setToken(response.data.token);
+          setIsAuthenticated(true);
+        } else {
+          // Remove auth cookies if not admin
+          document.cookie = "token=; Max-Age=0; path=/;";
+          document.cookie = "accessToken=; Max-Age=0; path=/;";
+          document.cookie = "refreshToken=; Max-Age=0; path=/;";
+          setToken(null);
+          setIsAuthenticated(false);
+        }
       } catch (error) {
         setToken(null);
         setIsAuthenticated(false);
@@ -81,13 +90,27 @@ export const AuthProvider = ({ children }) => {
             const response = await api.post("/auth/refresh");
             const newToken = response.data.token;
 
-            // Update the token in state
-            setToken(newToken);
-            setIsAuthenticated(true);
-
-            // Retry the original request with the new token
-            originalRequest.headers.Authorization = `Bearer ${newToken}`;
-            return api(originalRequest);
+            // Check for ROLE_ADMIN in roles
+            if (
+              response.data.roles &&
+              response.data.roles.includes("ROLE_ADMIN")
+            ) {
+              setToken(newToken);
+              setIsAuthenticated(true);
+              // Retry the original request with the new token
+              originalRequest.headers.Authorization = `Bearer ${newToken}`;
+              return api(originalRequest);
+            } else {
+              // Remove auth cookies if not admin
+              document.cookie = "token=; Max-Age=0; path=/;";
+              document.cookie = "accessToken=; Max-Age=0; path=/;";
+              document.cookie = "refreshToken=; Max-Age=0; path=/;";
+              setToken(null);
+              setIsAuthenticated(false);
+              signout();
+              window.location.href = "/signin";
+              return Promise.reject(new Error("Unauthorized"));
+            }
           } catch (refreshError) {
             signout();
             window.location.href = "/signin";

@@ -90,14 +90,14 @@ export const inspectionColumns = (refetch) => [
           View
         </Button>
         <Popconfirm
-          title="Are you sure to delete this listing?"
+          title="Are you sure to delete this inspection?"
           onConfirm={async () => {
             try {
               await handleDeleteInspection(record.id);
-              message.success("Listing deleted successfully");
+              message.success("Inspection deleted successfully");
               await refetch();
             } catch (error) {
-              message.error("Failed to delete listing");
+              message.error("Failed to delete inspection");
             }
           }}
           okText="Yes"

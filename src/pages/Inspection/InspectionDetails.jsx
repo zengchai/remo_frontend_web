@@ -39,6 +39,7 @@ const InspectionDetails = () => {
   const [statusSelect, setStatusSelect] = useState("");
   const [remarkInput, setRemarkInput] = useState("");
   const [confirmLoading, setConfirmLoading] = useState(false);
+  const [retry, setRetry] = useState(false);
 
   useEffect(() => {
     setLoading(true);
@@ -76,10 +77,16 @@ const InspectionDetails = () => {
       componentScores,
       edit,
     };
+
+    if (retry) {
+      payload.retry = true;
+    }
+
     updateInspectionReport(id, payload)
       .then(() => {
         message.success("Inspection updated successfully");
         setEdit(false);
+        setRetry(false);
       })
       .catch((error) => {
         message.error(error.response?.data?.error || error.message);
@@ -101,12 +108,13 @@ const InspectionDetails = () => {
         status: statusSelect,
         remark: remarkInput,
       });
-      message.success("Inspection status updated!");
+      message.success("Inspection status updated");
       // Refresh inspection details
       fetchInspectionsById(id).then((res) => {
         setInspection(res.data);
         setRemark(res.data.extInfo?.remark || "");
         setRemarkInput(res.data.extInfo?.remark || "");
+        setRetry(false); // Reset retry checkbox
       });
     } catch (error) {
       message.error(error.response?.data?.error || error.message);
@@ -126,7 +134,18 @@ const InspectionDetails = () => {
           (inspection.status === "APPROVED" ||
             inspection.status === "COMPLETED") && (
             <div className="flex items-center">
-              <label className="mr-2">Edit:</label>
+              {edit && (
+                <>
+                  <label className="mr-2">Retry:</label>
+                  <input
+                    type="checkbox"
+                    id="retry"
+                    checked={retry}
+                    onChange={(e) => setRetry(e.target.checked)}
+                  />
+                </>
+              )}
+              <label className="mx-2">Edit:</label>
               <input
                 type="checkbox"
                 checked={edit}
@@ -260,7 +279,7 @@ const InspectionDetails = () => {
           {edit && (
             <div className="mt-4 ml-2">
               <Button type="primary" onClick={handleSubmit}>
-                Submit Inspection
+                Submit
               </Button>
             </div>
           )}
