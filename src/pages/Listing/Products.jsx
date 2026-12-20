@@ -63,10 +63,10 @@ const Products = () => {
           phoneNumber: item.phoneNumber,
           createdAt: item.createdAt,
         }));
-
+        console.log(response.data)
         setData(formattedData);
         setPagination({
-          current: response.data.number + 1,
+          current: response.data.pageNumber + 1,
           pageSize: response.data.size,
           total: response.data.totalElements,
         });

@@ -128,6 +128,7 @@ export const AuthProvider = ({ children }) => {
       api.interceptors.response.eject(refreshInterceptor);
     };
   }, [token]);
+  
   const signin = async (email, password) => {
     try {
       const response = await apiSignin(email, password);

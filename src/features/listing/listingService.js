@@ -3,6 +3,7 @@ import api from "../../utils/api";
 
 export const fetchFilteredListings = async (page, size, filters = {}) => {
   const params = {
+    site: "WEB",
     ...filters,
   };
 

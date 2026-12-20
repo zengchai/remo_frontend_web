@@ -1,4 +1,4 @@
-import { FilterDropdown, FilterDateRange, FilterTimeRange } from "./parts";
+import { FilterDropdown, FilterDateRange } from "./parts";
 
 const InspectionFilterBar = ({ locations = [], filters, setFilters }) => {
   const handleChange = (field) => (value) => {
